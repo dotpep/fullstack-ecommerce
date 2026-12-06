@@ -98,6 +98,8 @@ Environment Variables:
 - replace this line of code with your own tokens in settings:
 
 ```txt
+SECRET_KEY=actualyourdata
+
 EMAIL_HOST_SENDER=actualyourdata
 EMAIL_HOST_APP_PASSWORD=actualyourdata
 
