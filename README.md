@@ -255,3 +255,32 @@ docker compose run --rm --no-deps -T backend sh -c 'python manage.py export_prod
 
 If you edit the key after starting Compose, recreate the backend with
 `docker compose up -d --force-recreate backend` to reload its environment.
+
+### Customer checkout flow
+
+Use `http://127.0.0.1:8000` throughout the flow, including email confirmation,
+to keep the same browser session as the configured verification email domain.
+
+1. Open a product, try the AI assistant and Similar products, then add an item.
+2. Open the cart and select Checkout. Guests are sent to login with a registration link.
+3. For a new account, register with an email inbox you can access, follow its
+   confirmation link, and select **Log in and continue**. The original checkout
+   destination and cart are retained in the same browser session.
+4. Enter your shipping address and select Save. Apartment and ZIP are optional.
+5. Review or edit the address on checkout and select Pay with Stripe.
+   The configured Stripe test key opens the sandbox checkout. The local flow
+   verification stops at this page without submitting payment.
+
+Regression checks run in Compose with
+`docker compose run --rm --no-deps -T backend python manage.py test payment assistant cart`.
+The email-link regression test uses an in-memory email backend. Delivery to a
+real inbox depends on the configured SMTP account.
+
+
+Set `EMAIL_VERIFICATION_REQUIRED=false` in the root `.env` to activate newly
+registered accounts immediately and skip confirmation emails. This is enabled
+for the local demo. Set it to `true` to require email confirmation again.
+Recreate the backend with `docker compose up -d --force-recreate backend`
+after changing the flag. The default when omitted is `true`.
+The flag applies when creating new accounts. Existing inactive accounts still
+need their confirmation link or explicit activation by an administrator.

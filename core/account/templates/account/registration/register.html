@@ -30,6 +30,7 @@
     <br>
     <form method="post">
         {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
         {{ form|crispy }}
         <input type="submit" value="Register" class="btn btn-secondary w-100 btn-block p-2 btn-register">
     </form>
@@ -37,7 +38,7 @@
     <br>
 
     <div class="text-center">
-        <a href="{% url 'account:login' %}"><strong>Already have an account?</strong></a>
+        <a href="{% url 'account:login' %}?next={{ next|urlencode }}"><strong>Already have an account?</strong></a>
     </div>
     <br>
     

@@ -315,3 +315,5 @@ OPENROUTER_MODEL = env("OPENROUTER_MODEL", default="qwen/qwen3.5-flash-02-23")
 SIMILAR_PRODUCTS_MODEL_PATH = Path(
     env("SIMILAR_PRODUCTS_MODEL_PATH", default=str(BASE_DIR / "model-artifacts" / "similar_products.joblib"))
 )
+
+EMAIL_VERIFICATION_REQUIRED = env.bool("EMAIL_VERIFICATION_REQUIRED", default=True)

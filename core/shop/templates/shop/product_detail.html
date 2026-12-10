@@ -82,7 +82,7 @@
                 action: 'post'
             },
             success: function(response){
-                document.getElementById('lblCartCount').text = response.qty
+                document.getElementById('lblCartCount').textContent = response.qty
                 const add_button = document.getElementById('add-button')
                 add_button.disabled = true
                 add_button.innerText = "Added to cart"

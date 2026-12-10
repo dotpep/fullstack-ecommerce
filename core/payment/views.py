@@ -2,6 +2,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse, JsonResponse
 from django.urls import reverse
+from django.contrib import messages
+from django.views.decorators.http import require_POST
 from decimal import Decimal
 import uuid
 from django.contrib.admin.views.decorators import staff_member_required
@@ -55,177 +57,79 @@ def shipping_view(request: HttpRequest):
     context = {'form': form}
     return render(request, 'shipping/shipping.html', context)
 
+@login_required(login_url='account:login')
 def checkout_view(request: HttpRequest):
-    if request.user.is_authenticated:
-        try:
-            shipping_address = ShippingAddress.objects.get(user=request.user)
-            context = {'shipping_address': shipping_address}
-            return render(request, 'payment/checkout.html', context)
-        except ShippingAddress.DoesNotExist:
-            return redirect('payment:shipping')
-    return render(request, 'payment/checkout.html')
+    if not len(Cart(request)):
+        return redirect('cart:cart-view')
+    address = ShippingAddress.objects.filter(user=request.user).first()
+    if address is None or not ShippingAddressForm(
+        {field: getattr(address, field) for field in ShippingAddressForm.Meta.fields},
+        instance=address,
+    ).is_valid():
+        return redirect('payment:shipping')
+    return render(request, 'payment/checkout.html', {
+        'form': ShippingAddressForm(instance=address),
+    })
 
+
+@login_required(login_url='account:login')
+@require_POST
 def complete_order(request: HttpRequest):
-    if request.method == 'POST':
-        payment_type = request.POST.get('stripe-payment', 'yookassa-payment')
+    cart = Cart(request)
+    if not len(cart):
+        return redirect('cart:cart-view')
+    payment_type = request.POST.get('stripe-payment', request.POST.get('yookassa-payment'))
+    if payment_type not in ('stripe-payment', 'yookassa-payment'):
+        return JsonResponse({'error': 'Unsupported payment type'}, status=400)
+    address = ShippingAddress.objects.filter(user=request.user).first()
+    form = ShippingAddressForm(request.POST, instance=address)
+    if not form.is_valid():
+        return render(request, 'payment/checkout.html', {'form': form}, status=400)
+    shipping_address = form.save(commit=False)
+    shipping_address.user = request.user
+    shipping_address.save()
+    total_price = cart.get_total_price()
 
-        name = request.POST.get('name')
-        email = request.POST.get('email')
-        street_address = request.POST.get('street_address')
-        apartment_address = request.POST.get('apartment_address')
-        country = request.POST.get('country')
-        city = request.POST.get('city')
-        zip_code = request.POST.get('zip_code')
-        
-        cart = Cart(request)
-        total_price = cart.get_total_price()
-        
-        shipping_address, _ = ShippingAddress.objects.get_or_create(
-            user=request.user,
-            defaults={
-                'full_name': name,
-                'email': email,
-                'street_address': street_address,
-                'apartment_address': apartment_address,
-                'country': country,
-                'city': city,
-                'zip_code': zip_code,
-            }
+    order = Order.objects.create(
+        user=request.user, shipping_address=shipping_address, total_price=total_price,
+    )
+    line_items = []
+    for item in cart:
+        OrderItem.objects.create(
+            order=order, product=item['product'], price=item['price'],
+            quantity=item['qty'], user=request.user,
         )
-        
-        # TODO: refactor this match case payment type stripe and yookassa to modular and dry
-
-        match payment_type:
-            # Stripe
-            case "stripe-payment":
-                
-                session_data = {
-                    'mode': 'payment',
-                    'success_url': request.build_absolute_uri(reverse('payment:payment-success')),
-                    'cancel_url': request.build_absolute_uri(reverse('payment:payment-fail')),
-                    'line_items': [],
-                }
-                
-                if request.user.is_authenticated:
-                    order = Order.objects.create(
-                        user=request.user,
-                        shipping_address=shipping_address,
-                        total_price=total_price,
-                    )
-                    
-                    for item in cart:
-                        OrderItem.objects.create(
-                            order=order,
-                            product=item['product'],
-                            price=item['price'],
-                            quantity=item['qty'],
-                            user=request.user,
-                        )
-                        session_data['line_items'].append({
-                            'price_data': {
-                                'unit_amount': int(item['price'] * Decimal(100)),
-                                'currency': 'usd',
-                                'product_data': {
-                                    'name': item['product'],
-                                },
-                            },
-                            'quantity': item['qty'],
-                        })
-                    
-                    session_data['client_reference_id'] = order.id
-                    
-                    session = stripe.checkout.Session.create(**session_data)
-                    return redirect(session.url, code=303)
-
-                else:
-                    order = Order.objects.create(
-                        shipping_address=shipping_address,
-                        total_price=total_price,
-                    )
-                    
-                    for item in cart:
-                        OrderItem.objects.create(
-                            order=order,
-                            product=item['product'],
-                            price=item['price'],
-                            quantity=item['qty'],
-                        )
-                        session_data['line_items'].append({
-                            'price_data': {
-                                'unit_amount': int(item['price'] * Decimal(100)),
-                                'currency': 'usd',
-                                'product_data': {
-                                    'name': item['product'],
-                                },
-                            },
-                            'quantity': item['qty'],
-                        })
-                    
-                    session_data['client_reference_id'] = order.id
-                    
-                    session = stripe.checkout.Session.create(**session_data)
-                    return redirect(session.url, code=303)
-                
-                        
-            # Yookassa
-            # FIXME: yookassa cannot change status of payment (is_paid)
-            case "yookassa-payment":
-                idempotence_key = uuid.uuid4()
-                
-                currency = 'RUB'
-                description = 'Товар в корзине'
-                payment = Payment.create({
-                    "amount": {
-                        "value": str(total_price * 93),
-                        "currency": currency,
-                    },
-                    "confirmation": {
-                        "type": "redirect",
-                        "return_url": request.build_absolute_uri(reverse('payment:payment-success')),
-                    },
-                    "capture": True,
-                    "test": True,
-                    "description": description,
-                }, idempotence_key)
-                
-                confirmation_url = payment.confirmation.confirmation_url
-                
-                if request.user.is_authenticated:
-                    order = Order.objects.create(
-                        user=request.user,
-                        shipping_address=shipping_address,
-                        total_price=total_price,
-                    )
-                    
-                    for item in cart:
-                        OrderItem.objects.create(
-                            order=order,
-                            product=item['product'],
-                            price=item['price'],
-                            quantity=item['qty'],
-                            user=request.user,
-                        )
-                    
-                    return redirect(confirmation_url)
-                
-                else:
-                    order = Order.objects.create(
-                        shipping_address=shipping_address,
-                        total_price=total_price,
-                    )
-                    
-                    for item in cart:
-                        OrderItem.objects.create(
-                            order=order,
-                            product=item['product'],
-                            price=item['price'],
-                            quantity=item['qty'],
-                        )
-
-            case _ :
-                return JsonResponse({'error': 'Unsupported payment type'})
-
-    return JsonResponse({'error': 'Invalid request'})
+        line_items.append({
+            'price_data': {
+                'unit_amount': int(item['price'] * Decimal(100)),
+                'currency': 'usd',
+                'product_data': {'name': item['product'].title},
+            },
+            'quantity': item['qty'],
+        })
+    if payment_type == 'stripe-payment':
+        try:
+            session = stripe.checkout.Session.create(
+                mode='payment',
+                success_url=request.build_absolute_uri(reverse('payment:payment-success')),
+                cancel_url=request.build_absolute_uri(reverse('payment:payment-fail')),
+                line_items=line_items,
+                client_reference_id=order.id,
+            )
+        except stripe.error.StripeError:
+            order.delete()
+            messages.error(request, "Could not open Stripe checkout. Please try again.")
+            return redirect('payment:checkout')
+        return redirect(session.url)
+    payment = Payment.create({
+        "amount": {"value": str(total_price * 93), "currency": "RUB"},
+        "confirmation": {
+            "type": "redirect",
+            "return_url": request.build_absolute_uri(reverse('payment:payment-success')),
+        },
+        "capture": True, "test": True, "description": "Товар в корзине",
+    }, uuid.uuid4())
+    return redirect(payment.confirmation.confirmation_url)
 
 
 def payment_success(request: HttpRequest):
