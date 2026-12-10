@@ -1,0 +1,27 @@
+{% load static %}
+<div id="product-assistant" class="position-fixed bottom-0 end-0 m-3" style="z-index: 1040">
+  <button id="assistant-toggle" class="btn btn-primary shadow" type="button"
+          aria-expanded="false" aria-controls="assistant-panel">Ask about products</button>
+  <section id="assistant-panel" class="card shadow" aria-labelledby="assistant-title"
+           style="width: min(24rem, calc(100vw - 2rem));" hidden>
+    <div class="card-header d-flex gap-2 align-items-center">
+      <h2 id="assistant-title" class="h6 mb-0 me-auto">Product assistant</h2>
+      <button id="assistant-clear" class="btn btn-sm btn-outline-secondary" type="button">Clear</button>
+      <button id="assistant-close" class="btn-close" type="button" aria-label="Close chat"></button>
+    </div>
+    <div id="assistant-log" class="card-body overflow-auto" role="log" aria-live="polite"
+         style="max-height: 45vh; min-height: 7rem;"></div>
+    <form id="assistant-form" class="card-footer" action="{% url 'assistant:messages' %}"
+          method="post" data-clear-url="{% url 'assistant:clear' %}">
+      {% csrf_token %}
+      <label class="visually-hidden" for="assistant-message">Message</label>
+      <div class="input-group">
+        <input id="assistant-message" class="form-control" name="message" maxlength="500"
+               placeholder="Ask about our products" required>
+        <button id="assistant-send" class="btn btn-primary" type="submit">Send</button>
+      </div>
+      <p id="assistant-status" class="small mb-0" role="status"></p>
+    </form>
+  </section>
+</div>
+<script src="{% static 'assistant/chat.js' %}" defer></script>

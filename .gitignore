@@ -1,3 +1,6 @@
 *.gif
 .env
 core/static/admin/
+__pycache__/
+/model-artifacts/
+/core/model-artifacts/

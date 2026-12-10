@@ -1,0 +1,17 @@
+{% if similar_products %}
+<section class="mt-4" aria-labelledby="similar-products-title">
+    <h2 id="similar-products-title" class="h5">Similar products</h2>
+    <div class="row row-cols-1 row-cols-sm-3 g-3">
+        {% for item in similar_products %}
+        <div class="col">
+            <a class="card h-100 text-decoration-none" href="{{ item.get_absolute_url }}">
+                <div class="card-body">
+                    <span class="d-block">{{ item.title }}</span>
+                    <span class="text-dark">${{ item.get_discounted_price }}</span>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}

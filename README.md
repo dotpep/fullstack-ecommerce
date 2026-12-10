@@ -219,3 +219,39 @@ POSTGRES_HOST=db
 - specify google fonts in settings `GOOGLE_FONTS = ['Montserrat:wght@300,400,500', 'Roboto']` and pass it to (`base.html` and `index.html`)
 
 ## LICENCE
+
+## Storefront AI demo with Docker Compose
+
+Add these variables to the repository root `.env` alongside the existing
+PostgreSQL and Django settings. Use a funded OpenRouter key for live chat.
+
+```dotenv
+OPENROUTER_API_KEY=your_key
+OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
+OPENROUTER_MODEL=qwen/qwen3.5-flash-02-23
+```
+
+```sh
+docker compose up -d --build db backend
+docker compose run --rm --no-deps -T backend python manage.py check
+docker compose run --rm --no-deps -T backend python manage.py seed_demo_products
+docker compose run --rm --no-deps -T backend python recommend/train_similar_products.py
+```
+
+Open [the catalog](http://localhost:8000/shop/) and click **Ask about products**.
+Try “Show me gaming headsets” followed by “Do you have a cheaper option?”.
+Open a [demo product](http://localhost:8000/shop/ai-demo-cloudline-wireless-gaming-headset/)
+to see **Similar products**.
+
+The training command runs the code from
+[`train_similar_products.ipynb`](core/recommend/train_similar_products.ipynb)
+using the pinned packages in the Compose image. It writes
+`similar_products.joblib` into the shared `model_artifacts` volume.
+After changing the catalog, rebuild it from PostgreSQL:
+
+```sh
+docker compose run --rm --no-deps -T backend sh -c 'python manage.py export_product_catalog > /tmp/storefront-catalog.json && CATALOG_JSON=/tmp/storefront-catalog.json python recommend/train_similar_products.py'
+```
+
+If you edit the key after starting Compose, recreate the backend with
+`docker compose up -d --force-recreate backend` to reload its environment.

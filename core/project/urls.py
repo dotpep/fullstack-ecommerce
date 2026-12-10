@@ -8,6 +8,7 @@ from django_email_verification import urls as email_urls
 
 
 urlpatterns = [
+    path('assistant/', include('assistant.urls')),
     path('admin/', admin.site.urls),
     path('shop/', include('shop.urls', namespace='shop')),
     path('cart/', include('cart.urls', namespace='cart')),

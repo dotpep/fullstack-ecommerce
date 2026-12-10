@@ -68,6 +68,7 @@ INSTALLED_APPS = [
     'payment.apps.PaymentConfig',
     'recommend.apps.RecommendConfig',
     'api.apps.ApiConfig',
+    'assistant',
 ]
 
 MIDDLEWARE = [
@@ -175,7 +176,7 @@ STATICFILES_DIRS = [
 ]
 
 
-MEDIA_URL ='media/'
+MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR /'media'
 
 # Django Message
@@ -306,3 +307,11 @@ DJOSER = {
     },
     'AUTH_HEADER_TYPES': ('JWT',),
 }
+
+# Storefront product assistant
+OPENROUTER_API_KEY = env("OPENROUTER_API_KEY", default="")
+OPENROUTER_BASE_URL = env("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
+OPENROUTER_MODEL = env("OPENROUTER_MODEL", default="qwen/qwen3.5-flash-02-23")
+SIMILAR_PRODUCTS_MODEL_PATH = Path(
+    env("SIMILAR_PRODUCTS_MODEL_PATH", default=str(BASE_DIR / "model-artifacts" / "similar_products.joblib"))
+)

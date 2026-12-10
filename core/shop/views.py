@@ -2,6 +2,8 @@ from django.shortcuts import redirect, render, get_object_or_404
 from django.views.generic import ListView
 from django.contrib import messages
 
+from recommend.similar import similar_products
+
 from .models import Category, ProductProxy
 
 # type hinting imports
@@ -48,7 +50,7 @@ def product_detail_view(request: HttpRequest, slug: SlugField) -> HttpResponse:
                 request, "You need to be logged in to make a review."
             )
         
-    context = {'product': product}
+    context = {'product': product, 'similar_products': similar_products(product)}
     return render(request, 'shop/product_detail.html', context)
 
 
