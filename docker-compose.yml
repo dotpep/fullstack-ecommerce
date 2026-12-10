@@ -1,9 +1,8 @@
-version: '3.3'
-
 volumes:
   postgres_data:
   static_data:
   media_data:
+  model_artifacts:
 
 services:
   db:
@@ -13,7 +12,12 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     restart: always
-  
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
   backend:
     build: ./core
     container_name: ecommerce-backend
@@ -21,18 +25,16 @@ services:
     volumes:
       - static_data:/app/static
       - media_data:/app/media
+      - model_artifacts:/app/model-artifacts
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     ports:
-      - 8000:8000
-    links:
-      - db
+      - '127.0.0.1:8000:8000'
     restart: always
-    command: sh -c "python manage.py makemigrations &&
-                    python manage.py migrate &&
+    command: sh -c "python manage.py migrate &&
                     python manage.py collectstatic --noinput &&
-                    gunicorn project.wsgi:application --bind 0.0.0.0:8000 &&
-                    stripe listen --forward-to localhost:8000/payment/webhook-stripe/"
+                    exec gunicorn project.wsgi:application --bind 0.0.0.0:8000 --threads 4"
     develop:
       watch:
         - action: rebuild

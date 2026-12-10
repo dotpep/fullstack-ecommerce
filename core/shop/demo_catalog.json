@@ -1,0 +1,222 @@
+[
+  {
+    "slug": "ai-demo-cloudline-wireless-gaming-headset",
+    "category_slug": "ai-demo-gaming-headsets",
+    "category": "Gaming Headsets",
+    "title": "Cloudline Wireless Gaming Headset",
+    "brand": "Cloudline",
+    "description": "Wireless over-ear gaming headset with 2.4 GHz USB receiver, clear boom microphone and 30-hour battery.",
+    "price": "89.00",
+    "discount": 10,
+    "available": true
+  },
+  {
+    "slug": "ai-demo-arc-wireless-gaming-headset",
+    "category_slug": "ai-demo-gaming-headsets",
+    "category": "Gaming Headsets",
+    "title": "Arc Wireless Gaming Headset",
+    "brand": "Arc",
+    "description": "Wireless over-ear gaming headset with USB receiver, flip-to-mute boom microphone and 22-hour battery.",
+    "price": "59.00",
+    "discount": 0,
+    "available": true
+  },
+  {
+    "slug": "ai-demo-cloudline-wired-gaming-headset",
+    "category_slug": "ai-demo-gaming-headsets",
+    "category": "Gaming Headsets",
+    "title": "Cloudline Wired Gaming Headset",
+    "brand": "Cloudline",
+    "description": "Wired over-ear gaming headset with a 3.5 mm plug, detachable boom microphone and soft fabric cushions.",
+    "price": "39.00",
+    "discount": 0,
+    "available": true
+  },
+  {
+    "slug": "ai-demo-relay-wired-gaming-headset",
+    "category_slug": "ai-demo-gaming-headsets",
+    "category": "Gaming Headsets",
+    "title": "Relay Wired Gaming Headset",
+    "brand": "Relay",
+    "description": "Wired over-ear gaming headset with a 3.5 mm plug, inline volume control and swivel boom microphone.",
+    "price": "29.00",
+    "discount": 0,
+    "available": true
+  },
+  {
+    "slug": "ai-demo-arc-studio-wireless-headphones",
+    "category_slug": "ai-demo-gaming-headsets",
+    "category": "Gaming Headsets",
+    "title": "Arc Studio Wireless Headphones",
+    "brand": "Arc",
+    "description": "Wireless over-ear headphones with Bluetooth, active noise cancellation and 36-hour battery.",
+    "price": "119.00",
+    "discount": 0,
+    "available": true
+  },
+  {
+    "slug": "ai-demo-relay-tkl-mechanical-keyboard",
+    "category_slug": "ai-demo-gaming-keyboards",
+    "category": "Gaming Keyboards",
+    "title": "Relay TKL Mechanical Keyboard",
+    "brand": "Relay",
+    "description": "Tenkeyless mechanical keyboard with tactile brown switches, USB-C cable and white backlight.",
+    "price": "74.00",
+    "discount": 0,
+    "available": true
+  },
+  {
+    "slug": "ai-demo-arc-compact-mechanical-keyboard",
+    "category_slug": "ai-demo-gaming-keyboards",
+    "category": "Gaming Keyboards",
+    "title": "Arc Compact Mechanical Keyboard",
+    "brand": "Arc",
+    "description": "Compact mechanical keyboard with tactile brown switches, USB-C cable and hot-swappable sockets.",
+    "price": "64.00",
+    "discount": 0,
+    "available": true
+  },
+  {
+    "slug": "ai-demo-relay-full-size-mechanical-keyboard",
+    "category_slug": "ai-demo-gaming-keyboards",
+    "category": "Gaming Keyboards",
+    "title": "Relay Full Size Mechanical Keyboard",
+    "brand": "Relay",
+    "description": "Full-size mechanical keyboard with linear red switches, USB-C cable and a dedicated number pad.",
+    "price": "89.00",
+    "discount": 15,
+    "available": true
+  },
+  {
+    "slug": "ai-demo-keystone-wireless-mechanical-keyboard",
+    "category_slug": "ai-demo-gaming-keyboards",
+    "category": "Gaming Keyboards",
+    "title": "Keystone Wireless Mechanical Keyboard",
+    "brand": "Keystone",
+    "description": "Compact wireless mechanical keyboard with hot-swappable tactile switches and Bluetooth pairing.",
+    "price": "99.00",
+    "discount": 0,
+    "available": true
+  },
+  {
+    "slug": "ai-demo-keystone-silent-usb-keyboard",
+    "category_slug": "ai-demo-gaming-keyboards",
+    "category": "Gaming Keyboards",
+    "title": "Keystone Silent USB Keyboard",
+    "brand": "Keystone",
+    "description": "Full-size wired USB keyboard with quiet membrane keys and a spill-resistant housing.",
+    "price": "29.00",
+    "discount": 0,
+    "available": true
+  },
+  {
+    "slug": "ai-demo-arc-lightweight-wireless-mouse",
+    "category_slug": "ai-demo-gaming-mice",
+    "category": "Gaming Mice",
+    "title": "Arc Lightweight Wireless Mouse",
+    "brand": "Arc",
+    "description": "Lightweight wireless gaming mouse with a 2.4 GHz USB receiver, optical sensor and six buttons.",
+    "price": "59.00",
+    "discount": 0,
+    "available": true
+  },
+  {
+    "slug": "ai-demo-arc-lightweight-wired-mouse",
+    "category_slug": "ai-demo-gaming-mice",
+    "category": "Gaming Mice",
+    "title": "Arc Lightweight Wired Mouse",
+    "brand": "Arc",
+    "description": "Lightweight wired gaming mouse with an optical sensor, six buttons and braided USB cable.",
+    "price": "35.00",
+    "discount": 0,
+    "available": true
+  },
+  {
+    "slug": "ai-demo-relay-wireless-gaming-mouse",
+    "category_slug": "ai-demo-gaming-mice",
+    "category": "Gaming Mice",
+    "title": "Relay Wireless Gaming Mouse",
+    "brand": "Relay",
+    "description": "Wireless gaming mouse with USB receiver, optical sensor, six buttons and an ergonomic shell.",
+    "price": "49.00",
+    "discount": 0,
+    "available": true
+  },
+  {
+    "slug": "ai-demo-keystone-silent-bluetooth-mouse",
+    "category_slug": "ai-demo-gaming-mice",
+    "category": "Gaming Mice",
+    "title": "Keystone Silent Bluetooth Mouse",
+    "brand": "Keystone",
+    "description": "Compact Bluetooth mouse with quiet buttons, adjustable sensitivity and USB-C charging.",
+    "price": "25.00",
+    "discount": 0,
+    "available": true
+  },
+  {
+    "slug": "ai-demo-relay-extended-mouse-pad",
+    "category_slug": "ai-demo-gaming-mice",
+    "category": "Gaming Mice",
+    "title": "Relay Extended Mouse Pad",
+    "brand": "Relay",
+    "description": "Extended cloth mouse pad for a keyboard and gaming mouse with a stitched edge and rubber base.",
+    "price": "19.00",
+    "discount": 0,
+    "available": true
+  },
+  {
+    "slug": "ai-demo-relay-wired-pc-controller",
+    "category_slug": "ai-demo-controllers",
+    "category": "Controllers",
+    "title": "Relay Wired PC Controller",
+    "brand": "Relay",
+    "description": "Wired PC game controller with a USB-C cable, textured grips and dual vibration motors.",
+    "price": "34.00",
+    "discount": 0,
+    "available": true
+  },
+  {
+    "slug": "ai-demo-arc-wireless-pc-controller",
+    "category_slug": "ai-demo-controllers",
+    "category": "Controllers",
+    "title": "Arc Wireless PC Controller",
+    "brand": "Arc",
+    "description": "Wireless PC game controller with Bluetooth, dual vibration motors and programmable rear buttons.",
+    "price": "58.00",
+    "discount": 0,
+    "available": true
+  },
+  {
+    "slug": "ai-demo-relay-wireless-pc-controller",
+    "category_slug": "ai-demo-controllers",
+    "category": "Controllers",
+    "title": "Relay Wireless PC Controller",
+    "brand": "Relay",
+    "description": "Wireless PC game controller with Bluetooth, textured grips and dual vibration motors.",
+    "price": "49.00",
+    "discount": 0,
+    "available": true
+  },
+  {
+    "slug": "ai-demo-keystone-arcade-stick",
+    "category_slug": "ai-demo-controllers",
+    "category": "Controllers",
+    "title": "Keystone Arcade Stick",
+    "brand": "Keystone",
+    "description": "Wired USB arcade controller for PC with an eight-way joystick and eight arcade buttons.",
+    "price": "79.00",
+    "discount": 0,
+    "available": true
+  },
+  {
+    "slug": "ai-demo-arc-pro-hall-effect-controller",
+    "category_slug": "ai-demo-controllers",
+    "category": "Controllers",
+    "title": "Arc Pro Hall Effect Controller",
+    "brand": "Arc",
+    "description": "Wireless PC game controller with Bluetooth and Hall effect thumbsticks.",
+    "price": "95.00",
+    "discount": 0,
+    "available": false
+  }
+]
