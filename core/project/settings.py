@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 
 from pathlib import Path
 from datetime import timedelta
+from urllib.parse import urlsplit
 
 import environ
 from django.contrib import messages
@@ -317,3 +318,15 @@ SIMILAR_PRODUCTS_MODEL_PATH = Path(
 )
 
 EMAIL_VERIFICATION_REQUIRED = env.bool("EMAIL_VERIFICATION_REQUIRED", default=True)
+
+codespace_public_url = env("CODESPACE_PUBLIC_URL", default="").rstrip("/")
+if codespace_public_url:
+    parsed_codespace_url = urlsplit(codespace_public_url)
+    if parsed_codespace_url.scheme != "https" or not parsed_codespace_url.hostname:
+        raise ValueError("CODESPACE_PUBLIC_URL must be an HTTPS URL with a hostname.")
+
+    SECRET_KEY = env("DJANGO_SECRET_KEY")
+    ALLOWED_HOSTS = [parsed_codespace_url.hostname, "localhost", "127.0.0.1"]
+    CSRF_TRUSTED_ORIGINS = [codespace_public_url]
+    EMAIL_PAGE_DOMAIN = codespace_public_url + "/"
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
