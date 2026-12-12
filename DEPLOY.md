@@ -1,14 +1,15 @@
 # Run the storefront locally and in GitHub Codespaces
 
-This guide runs the Django storefront and PostgreSQL through Docker Compose.
-The frontend is rendered by Django on port 8000. The AI assistant calls
-OpenRouter, and Similar products loads a locally generated joblib artifact.
+This guide runs the Django storefront, PostgreSQL, and Nginx through Docker
+Compose. Nginx serves static and uploaded media and proxies app requests to
+Django on port 8000. The AI assistant calls OpenRouter, and Similar products
+loads a locally generated joblib artifact.
 
-Start only the two persistent services with the following command on either
+Start the required services with the following command on either
 localhost or Codespaces. Keep the explicit service names when starting Compose.
 
 ```sh
-docker compose up -d --build db backend
+docker compose up -d --build db backend nginx
 ```
 
 The seed, training, and admin commands below use temporary backend containers
@@ -49,6 +50,7 @@ POSTGRES_HOST=db
 POSTGRES_PORT=5432
 
 EMAIL_VERIFICATION_REQUIRED=false
+DEBUG=False
 EMAIL_HOST_SENDER=demo@example.com
 EMAIL_HOST_APP_PASSWORD=unused_when_verification_is_disabled
 
@@ -85,13 +87,14 @@ Keep `.env` out of Git. The repository already ignores it.
 Run these commands from the repository root.
 
 ```sh
-docker compose up -d --build db backend
+docker compose up -d --build db backend nginx
 docker compose ps
 docker compose logs --tail=40 backend
 ```
 
 Startup applies existing migrations and collects static files before starting
-Gunicorn. Wait until the logs show Gunicorn listening on port 8000.
+Gunicorn. Nginx exposes the app on port 8000 and serves the collected static
+files and uploaded product images.
 
 Check Django, add the 20 realistic demo products, and generate the small model.
 
@@ -129,7 +132,7 @@ docker compose run --rm --no-deps backend python manage.py createsuperuser
 ## 3. Configure the Codespaces HTTPS address
 
 Complete sections 1 and 2 inside the codespace. The Compose binding
-`127.0.0.1:8000:8000` is available to Codespaces port forwarding.
+`127.0.0.1:8000:80` on Nginx is available to Codespaces port forwarding.
 
 Open the **Ports** tab beside the terminal. Select **Forward a Port**, enter
 `8000`, and copy its forwarded address. It normally looks like this.
@@ -206,7 +209,9 @@ application are running. [GitHub port forwarding](https://docs.github.com/en/cod
 Share the HTTPS URL ending in `/shop/`. The same address also serves product
 pages, registration, checkout, and admin. PostgreSQL remains internal to Compose.
 
-This repository currently runs with `DEBUG=True` and development settings.
+`DEBUG` is read from `.env` and defaults to `False`. WhiteNoise serves collected
+static files through Gunicorn, so the storefront and admin styles work without
+enabling Django's debug mode.
 Use synthetic data, test payment keys, and a limited OpenRouter budget for
 temporary public demos. Return port visibility to **Private** when finished.
 A permanent production deployment needs a separate settings and serving review.
@@ -238,7 +243,7 @@ docker compose run --rm --no-deps -T backend python manage.py test payment assis
 Stripe's hosted sandbox page works with just the backend, PostgreSQL, and
 valid Stripe test keys. This walkthrough ends at that page. Paid-order status
 updates and confirmation emails require a separate webhook/background-worker
-setup and are outside this two-service demo.
+setup and are outside this three-service demo.
 
 ## 6. Update, restart, and troubleshoot
 
@@ -283,6 +288,6 @@ volume, run the following command.
 docker compose down
 ```
 
-Restart with `docker compose up -d db backend`. Recheck forwarded-port
+Restart with `docker compose up -d db backend nginx`. Recheck forwarded-port
 visibility after restarting a codespace. Avoid `docker compose down -v`
 unless you intend to delete the persistent demo database and other volumes.

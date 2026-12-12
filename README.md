@@ -232,7 +232,7 @@ OPENROUTER_MODEL=qwen/qwen3.5-flash-02-23
 ```
 
 ```sh
-docker compose up -d --build db backend
+docker compose up -d --build db backend nginx
 docker compose run --rm --no-deps -T backend python manage.py check
 docker compose run --rm --no-deps -T backend python manage.py seed_demo_products
 docker compose run --rm --no-deps -T backend python recommend/train_similar_products.py

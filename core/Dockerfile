@@ -19,4 +19,7 @@ RUN pip install -r requirements.txt --no-cache-dir --no-warn-script-location
 COPY requirements-ml.txt .
 RUN pip install -r requirements-ml.txt --no-cache-dir --no-warn-script-location
 
+COPY requirements-server.txt .
+RUN pip install -r requirements-server.txt --no-cache-dir --no-warn-script-location
+
 COPY . .

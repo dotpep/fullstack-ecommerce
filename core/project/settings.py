@@ -32,7 +32,7 @@ env.read_env(ENV_DIR / '.env')
 SECRET_KEY = 'django-insecure-o!66*o(mj#%z!d+1ouqf*476jgxk7yy^5c1a3l94*72-!4wo(s'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env.bool("DEBUG", default=False)
 
 ALLOWED_HOSTS = ["*"]
 
@@ -74,6 +74,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -327,6 +328,6 @@ if codespace_public_url:
 
     SECRET_KEY = env("DJANGO_SECRET_KEY")
     ALLOWED_HOSTS = [parsed_codespace_url.hostname, "localhost", "127.0.0.1"]
-    CSRF_TRUSTED_ORIGINS = [codespace_public_url]
+    CSRF_TRUSTED_ORIGINS = [codespace_public_url, "http://localhost:8000"]
     EMAIL_PAGE_DOMAIN = codespace_public_url + "/"
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

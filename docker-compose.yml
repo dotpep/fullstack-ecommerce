@@ -29,8 +29,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    ports:
-      - '127.0.0.1:8000:8000'
+    # for localhost keep, for deploy comment it
+    # ports:
+    #   - '127.0.0.1:8000:8000'
     restart: always
     command: sh -c "python manage.py migrate &&
                     python manage.py collectstatic --noinput &&
@@ -73,10 +74,12 @@ services:
   nginx:
     image: nginx:latest
     container_name: ecommerce-nginx
+    depends_on:
+      - backend
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
       - static_data:/app/static
       - media_data:/app/media
     ports:
-      - 80:80
+      - '127.0.0.1:8000:80'
     restart: always
